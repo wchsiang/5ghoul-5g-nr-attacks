@@ -120,7 +120,7 @@ public:
 
         if (pkt_size < pkt_offset)
         {
-            LOG2R(TAG, format("Error: shm_mq_send(len={} < pkt_offset={})", pkt_size, pkt_offset));
+            LOG2R(TAG, fmt::format("Error: shm_mq_send(len={} < pkt_offset={})", pkt_size, pkt_offset));
             return;
         }
         // Create new buffer
@@ -133,7 +133,7 @@ public:
         *((uint64_t *)&payload_buf[pkt_size]) = pkt_id;
 
         if (shm_mq_send(c_channel, payload_buf, payload_len) != 0)
-            LOG2R(TAG, format("Error: shm_mq_send(len={})", pkt_size));
+            LOG2R(TAG, fmt::format("Error: shm_mq_send(len={})", pkt_size));
     }
 
     inline __attribute__((always_inline)) driver_event_shm_t receive()

@@ -40,6 +40,9 @@
 #define CAPTURE_LINKTYPE pcpp::LinkLayerType::LINKTYPE_ETHERNET
 #define SUBSCRIBERS_SCRIPT "./scripts/open5gs-dbctl.sh"
 
+using namespace fmt;
+using namespace React;
+
 // Summary
 uint32_t counter_crashes = 0;
 uint32_t counter_rx_mac = 0;

@@ -2,6 +2,7 @@
 
 using namespace std;
 using namespace misc_utils;
+using namespace fmt;
 
 typedef struct
 {

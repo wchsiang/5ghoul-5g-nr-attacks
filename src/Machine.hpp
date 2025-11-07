@@ -39,11 +39,11 @@
 #endif
 
 using namespace std;
-using namespace fmt;
+// using namespace fmt;
 using namespace quicktype;
 using namespace gvpp;
 using namespace std;
-using namespace React;
+// using namespace React;
 using nlohmann::json;
 using nlohmann::ordered_json;
 
@@ -124,7 +124,7 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(timeval, tv_sec, tv_usec);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(state_t, node_number, time, type_value, timeout, on_timeout, direction, layers_count);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(transition_t, trigger, src_state_name, dst_state_name, time);
 
-MainLoop loop;
+React::MainLoop loop;
 
 /**
  * @brief State Machine Class
@@ -1247,7 +1247,7 @@ public:
         }
 
         if (!wd_set_protocol(wd, config.options.default_protocol_encap_name.c_str())) {
-            LOGR(format("Protocol error. \"{}\" is not valid", config.options.default_protocol_encap_name));
+            LOGR(fmt::format("Protocol error. \"{}\" is not valid", config.options.default_protocol_encap_name));
             return false;
         }
 

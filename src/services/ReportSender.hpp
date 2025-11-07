@@ -29,7 +29,7 @@ private:
 
     string ExecScript(string &script, string cmds, double timeout = 3.0, bool verbose = false)
     {
-        string res = ProcessExecGetResult(format("{} {}{} {}", WD_PYTHON, WD_REPORT_SENDER_PATH, script, cmds), verbose, timeout);
+        string res = ProcessExecGetResult(fmt::format("{} {}{} {}", WD_PYTHON, WD_REPORT_SENDER_PATH, script, cmds), verbose, timeout);
         r_log(res);
         return res;
     }
@@ -64,7 +64,7 @@ private:
         // chrono::duration<int64_t, centi>;
         auto c_time = chrono::system_clock::now();
         auto c_seconds = floor<chrono::duration<int64_t, centi>>(c_time);
-        return format("{}{} from {} at {:%d/%m/%Y %H:%M}:{:%S}{}",
+        return fmt::format("{}{} from {} at {:%d/%m/%Y %H:%M}:{:%S}{}",
                       TAG, priority, g_get_host_name(), c_time, c_seconds, extras);
     }
 
@@ -183,7 +183,7 @@ public:
             return;
 
         for (string &to : cfg.to)
-            ExecScript(cfg.script, format("send -t \"{}\" -s \"{}\" -b '{}'", to, msg_name, msg));
+            ExecScript(cfg.script, fmt::format("send -t \"{}\" -s \"{}\" -b '{}'", to, msg_name, msg));
     }
 };
 

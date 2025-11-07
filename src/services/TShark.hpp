@@ -39,11 +39,11 @@ public:
                     string capture_cmd;
 
                     if (TSharkCfg.use_tcp_dump_for_capture)
-                        capture_cmd = format("tcpdump -i {} -w -", iface_name);
+                        capture_cmd = fmt::format("tcpdump -i {} -w -", iface_name);
                     else
-                        capture_cmd = format("bin/tshark -i {} -q -M 100000 -w -", iface_name);
+                        capture_cmd = fmt::format("bin/tshark -i {} -q -M 100000 -w -", iface_name);
 
-                    FILE *proc = popen(format("bash -c \"{} | bin/tshark -r - -q -M 100000 {} -w {}\"",
+                    FILE *proc = popen(fmt::format("bash -c \"{} | bin/tshark -r - -q -M 100000 {} -w {}\"",
                                               capture_cmd,
                                               display_filter,
                                               out_log_path)

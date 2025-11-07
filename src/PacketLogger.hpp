@@ -174,7 +174,7 @@ public:
         }
 
         if (error)
-            GL1(format("{}Packet Number:{}, Comment: {}", TAG, pkt_counter, msg));
+            GL1(fmt::format("{}Packet Number:{}, Comment: {}", TAG, pkt_counter, msg));
 
         if (post_log_callback)
             post_log_callback(msg, error);
@@ -234,7 +234,7 @@ public:
         write(&pkt[0], pkt.size(), time, comment);
     }
 
-    void write(fast_vector<uint8_t> &pkt, const char *comment = NULL)
+    void write(lni::fast_vector<uint8_t> &pkt, const char *comment = NULL)
     {
         timeval time;
         gettimeofday(&time, NULL);
@@ -242,7 +242,7 @@ public:
         write(&pkt[0], pkt.size(), time, comment);
     }
 
-    void write(fast_vector<uint8_t> &pkt, timeval &time, const char *comment = NULL)
+    void write(lni::fast_vector<uint8_t> &pkt, timeval &time, const char *comment = NULL)
     {
         write(&pkt[0], pkt.size(), time, comment);
     }

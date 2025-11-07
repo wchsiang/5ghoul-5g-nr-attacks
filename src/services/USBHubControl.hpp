@@ -87,10 +87,10 @@ public:
 
             auto busid = vidpid_to_hub_location_port(dev.vidpid);
             if (busid.size()) {
-                GL1G(TAG, format("Found Device: {}, Busid: {}", dev.name, dev.vidpid));
+                GL1G(TAG, fmt::format("Found Device: {}, Busid: {}", dev.name, dev.vidpid));
             }
             else {
-                GL1R(TAG, format("Error: Device: {}, Busid: Not Found", dev.name, dev.vidpid));
+                GL1R(TAG, fmt::format("Error: Device: {}, Busid: Not Found", dev.name, dev.vidpid));
                 ret = false;
             }
 
@@ -143,11 +143,11 @@ public:
 
         GL1Y(TAG, "Powering ", strtk::as_uppercase(power_level_str), " hub:", hub_location, ", Port:", hub_port);
 
-        ProcessExec(format(UHUBCTLS " -l {} -p {} -a {}", hub_location, hub_port, power_level_str));
+        ProcessExec(fmt::format(UHUBCTLS " -l {} -p {} -a {}", hub_location, hub_port, power_level_str));
 
         if (!power_level) {
             // Ensure USB device is unbided in Linux < 6.0
-            ProcessExec(format("echo {}.{} > /sys/bus/usb/drivers/usb/unbind", hub_location, hub_port));
+            ProcessExec(fmt::format("echo {}.{} > /sys/bus/usb/drivers/usb/unbind", hub_location, hub_port));
         }
 
         return true;

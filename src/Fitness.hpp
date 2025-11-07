@@ -531,7 +531,7 @@ public:
         Fuzzing &fuzzing = StateMachine.config.fuzzing;
         SetIterationCallback([&](const vector_double x) {
             StateMachine.ResetStats();
-            LogSink.writeLog(format("Iteration: {}", GetIterations()));
+            LogSink.writeLog(fmt::format("Iteration: {}", GetIterations()));
             if (fuzzing.enable_optimization)
                 return;
 

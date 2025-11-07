@@ -41,7 +41,7 @@ private:
     ProcessRunner ModemManagerProc;
 
     unique_ptr<thread> event_thread;
-    MainLoop mm_loop;
+    React::MainLoop mm_loop;
     bool request_modem_reset = false;
     bool already_autoconnected = false;
 
@@ -146,9 +146,9 @@ private:
             LogCommand(cmd);
 
         if (MM.adb_device.size())
-            return ProcessExec(format("{} -s {} shell \"{}\"", ADB_CLI, MM.adb_device, cmd));
+            return ProcessExec(fmt::format("{} -s {} shell \"{}\"", ADB_CLI, MM.adb_device, cmd));
         else
-            return ProcessExec(format("{} shell \"{}\"", ADB_CLI, cmd));
+            return ProcessExec(fmt::format("{} shell \"{}\"", ADB_CLI, cmd));
     }
 
     string RunADBCmdGetResult(string cmd, bool log_cmd = false)
@@ -159,9 +159,9 @@ private:
             LogCommand(cmd);
 
         if (MM.adb_device.size())
-            return ProcessExecGetResult(format("{} -s {} shell \"{}\"", ADB_CLI, MM.adb_device, cmd));
+            return ProcessExecGetResult(fmt::format("{} -s {} shell \"{}\"", ADB_CLI, MM.adb_device, cmd));
         else
-            return ProcessExecGetResult(format("{} shell \"{}\"", ADB_CLI, cmd));
+            return ProcessExecGetResult(fmt::format("{} shell \"{}\"", ADB_CLI, cmd));
     }
 
     int RunADBReboot(bool log_cmd = false)
@@ -172,9 +172,9 @@ private:
             LogCommand("adb reboot");
 
         if (MM.adb_device.size())
-            return ProcessExec(format("{} -s {} reboot", ADB_CLI, MM.adb_device));
+            return ProcessExec(fmt::format("{} -s {} reboot", ADB_CLI, MM.adb_device));
         else
-            return ProcessExec(format("{} reboot", ADB_CLI));
+            return ProcessExec(fmt::format("{} reboot", ADB_CLI));
     }
 
     int RunADBDevices(bool log_cmd = false)
@@ -184,7 +184,7 @@ private:
         if (log_cmd)
             LogCommand("list adb devices");
 
-        string res = ProcessExecGetResult(format("{} devices", ADB_CLI));
+        string res = ProcessExecGetResult(fmt::format("{} devices", ADB_CLI));
 
         if (MM.adb_device.size() && string_contains(res, MM.adb_device)) {
             return 0;
@@ -360,57 +360,57 @@ public:
         RunADBCmd("input keyevent 82"); // Wakeup Screen
         this_thread::sleep_for(500ms);
 
-        GL1G(TAG, format("[{}/{}] Checking if device is locked", ++current_task, total_tasks));
+        GL1G(TAG, fmt::format("[{}/{}] Checking if device is locked", ++current_task, total_tasks));
         bool is_locked = string_contains(RunADBCmdGetResult("dumpsys deviceidle | grep mScreenLocked"),
                                          "mScreenLocked=true");
 
         if (is_locked && MM.adbpin.size()) {
 
-            GL1G(TAG, format("[{}/{}] Unlocking device via ADB PIN", ++current_task, total_tasks));
-            RunADBCmd(format("input text {}", MM.adbpin)); // Wakeup Screen
+            GL1G(TAG, fmt::format("[{}/{}] Unlocking device via ADB PIN", ++current_task, total_tasks));
+            RunADBCmd(fmt::format("input text {}", MM.adbpin)); // Wakeup Screen
             this_thread::sleep_for(200ms);
             RunADBCmd("input keyevent 62");
             this_thread::sleep_for(100ms);
         }
         else
-            GL1G(TAG, format("[{}/{}] Device already unlocked", ++current_task, total_tasks));
+            GL1G(TAG, fmt::format("[{}/{}] Device already unlocked", ++current_task, total_tasks));
 
         if (adb_wait_coldboot) {
-            GL1G(TAG, format("[{}/{}] Waiting Device startup... (10s)", ++current_task, total_tasks));
+            GL1G(TAG, fmt::format("[{}/{}] Waiting Device startup... (10s)", ++current_task, total_tasks));
             adb_wait_coldboot = false;
             this_thread::sleep_for(10s);
         }
 
-        GL1G(TAG, format("[{}/{}] Setting display to keep turned ON", ++current_task, total_tasks));
+        GL1G(TAG, fmt::format("[{}/{}] Setting display to keep turned ON", ++current_task, total_tasks));
         RunADBCmd("svc power stayon usb"); // Keep display ON
 
-        GL1G(TAG, format("[{}/{}] Go to data roaming settings", ++current_task, total_tasks));
+        GL1G(TAG, fmt::format("[{}/{}] Go to data roaming settings", ++current_task, total_tasks));
         RunADBCmd("am start -a android.settings.DATA_ROAMING_SETTINGS"); // Goto Roaming options
 
-        GL1G(TAG, format("[{}/{}] Disabling Bluetooth", ++current_task, total_tasks));
+        GL1G(TAG, fmt::format("[{}/{}] Disabling Bluetooth", ++current_task, total_tasks));
         RunADBCmd("svc bluetooth disable"); // Disable Bluetooth
-        GL1G(TAG, format("[{}/{}] Disabling Wi-Fi", ++current_task, total_tasks));
+        GL1G(TAG, fmt::format("[{}/{}] Disabling Wi-Fi", ++current_task, total_tasks));
         RunADBCmd("svc wifi disable"); // Disable Wi-Fi
 
         this_thread::sleep_for(1s);
 
         if (MM.auto_connect_to_apn) {
-            GL1G(TAG, format("[{}/{}] Enabling SIM data", ++current_task, total_tasks));
+            GL1G(TAG, fmt::format("[{}/{}] Enabling SIM data", ++current_task, total_tasks));
             RunADBCmd("svc data enable");
         }
         else {
-            GL1G(TAG, format("[{}/{}] Disabling SIM data", ++current_task, total_tasks));
+            GL1G(TAG, fmt::format("[{}/{}] Disabling SIM data", ++current_task, total_tasks));
             RunADBCmd("svc data disable");
         }
 
-        GL1G(TAG, format("[{}/{}] Enabling SIM data roaming", ++current_task, total_tasks));
+        GL1G(TAG, fmt::format("[{}/{}] Enabling SIM data roaming", ++current_task, total_tasks));
         for (int i = 1; i <= 6; i++) {
-            RunADBCmd(format("settings put global data_roaming{} 1", i)); // Enable Roaming on SIM1-6
+            RunADBCmd(fmt::format("settings put global data_roaming{} 1", i)); // Enable Roaming on SIM1-6
         }
 
-        GL1G(TAG, format("[{}/{}] Enable Airplane mode", ++current_task, total_tasks));
+        GL1G(TAG, fmt::format("[{}/{}] Enable Airplane mode", ++current_task, total_tasks));
         RunADBCmd("cmd connectivity airplane-mode enable"); // Enable Airplane mode
-        GL1G(TAG, format("[{}/{}] Clearing logs (logcat)", ++current_task, total_tasks));
+        GL1G(TAG, fmt::format("[{}/{}] Clearing logs (logcat)", ++current_task, total_tasks));
         RunADBCmd("logcat -c"); // Clean logcat logs
         // adb logcat -c
         this_thread::sleep_for(1s);
@@ -449,49 +449,49 @@ public:
 
         GL1Y(TAG, "Configuring Modem...");
 
-        GL1(TAG, format("[{}/{}] Disconnecting Modem from any base-station", ++current_task, total_tasks));
+        GL1(TAG, fmt::format("[{}/{}] Disconnecting Modem from any base-station", ++current_task, total_tasks));
         ATDisconnectBaseStation(true);
 
-        GL1(TAG, format("[{}/{}] Enabling Modem", ++current_task, total_tasks));
+        GL1(TAG, fmt::format("[{}/{}] Enabling Modem", ++current_task, total_tasks));
         ProcessExec(MMCLI " -m any --enable", false, 10.0);
 
         this_thread::sleep_for(chrono::seconds(2));
 
-        GL1(TAG, format("[{}/{}] --set--allowed-modes=\"{}\" --set-preferred-mode=\"{}\"", ++current_task, total_tasks, MM.allowed_modes, MM.preferred_mode));
-        ProcessExec(format(MMCLI " -m any --set-allowed-modes \"{}\"  --set-preferred-mode \"{}\"", MM.allowed_modes, MM.preferred_mode));
-        ProcessExec(format(MMCLI " -m any --set-current-bands=\"{}\"", MM.bands));
+        GL1(TAG, fmt::format("[{}/{}] --set--allowed-modes=\"{}\" --set-preferred-mode=\"{}\"", ++current_task, total_tasks, MM.allowed_modes, MM.preferred_mode));
+        ProcessExec(fmt::format(MMCLI " -m any --set-allowed-modes \"{}\"  --set-preferred-mode \"{}\"", MM.allowed_modes, MM.preferred_mode));
+        ProcessExec(fmt::format(MMCLI " -m any --set-current-bands=\"{}\"", MM.bands));
 
-        GL1(TAG, format("[{}/{}] Deleting unused APNs", ++current_task, total_tasks));
+        GL1(TAG, fmt::format("[{}/{}] Deleting unused APNs", ++current_task, total_tasks));
         // ----- QMI only -----
         // Delete extra APN profiles
         for (size_t i = 2; i < 10; i++) {
-            ProcessExec(format(QMICLI " -d {} -p --wds-delete-profile=\"3gpp,{}\" > /dev/null 2>&1", ue_dev_path, i), false, 2.0);
+            ProcessExec(fmt::format(QMICLI " -d {} -p --wds-delete-profile=\"3gpp,{}\" > /dev/null 2>&1", ue_dev_path, i), false, 2.0);
         }
 
         // Configure first APN profile
-        ProcessExec(format(QMICLI " -d {} -p --wds-modify-profile=\"3gpp,1,apn={},pdp-type=ipv4\"", ue_dev_path, MM.apn), false, 2.0);
+        ProcessExec(fmt::format(QMICLI " -d {} -p --wds-modify-profile=\"3gpp,1,apn={},pdp-type=ipv4\"", ue_dev_path, MM.apn), false, 2.0);
 
         // ----- AT only -----
         // Delete extra APN profiles
         for (size_t i = 2; i < 10; i++) {
-            ProcessExec(format(MMCLI " -m any --3gpp-profile-manager-delete=\"profile-id={}\" > /dev/null 2>&1", i), false, 2.0);
+            ProcessExec(fmt::format(MMCLI " -m any --3gpp-profile-manager-delete=\"profile-id={}\" > /dev/null 2>&1", i), false, 2.0);
         }
 
-        GL1(TAG, format("[{}/{}] Setting APN to {}", ++current_task, total_tasks, MM.apn));
+        GL1(TAG, fmt::format("[{}/{}] Setting APN to {}", ++current_task, total_tasks, MM.apn));
         // Configure first APN profile
-        ProcessExec(format(MMCLI " -m any --3gpp-profile-manager-set=\"profile-id=1,apn={},ip-type=ipv4,profile-enabled=true\"", MM.apn));
+        ProcessExec(fmt::format(MMCLI " -m any --3gpp-profile-manager-set=\"profile-id=1,apn={},ip-type=ipv4,profile-enabled=true\"", MM.apn));
 
         if (MM.auto_connect_to_apn && !MM.manual_apn_connection) {
             // Enable APN autoconnection
-            GL1(TAG, format("[{}/{}] Enabling APN autoreconnection", ++current_task, total_tasks));
+            GL1(TAG, fmt::format("[{}/{}] Enabling APN autoreconnection", ++current_task, total_tasks));
             ProcessExec((QMICLI " -d " + ue_dev_path + " -p --wds-set-autoconnect-settings=enabled,roaming-allowed > /dev/null 2>&1"));
         }
         else {
-            GL1(TAG, format("[{}/{}] Disabling APN autoreconnection", ++current_task, total_tasks));
+            GL1(TAG, fmt::format("[{}/{}] Disabling APN autoreconnection", ++current_task, total_tasks));
             ProcessExec((QMICLI " -d " + ue_dev_path + " -p --wds-set-autoconnect-settings=disabled,roaming-allowed > /dev/null 2>&1"));
         }
 
-        GL1(TAG, format("[{}/{}] Releasing ModemManager control (--disable)", ++current_task, total_tasks));
+        GL1(TAG, fmt::format("[{}/{}] Releasing ModemManager control (--disable)", ++current_task, total_tasks));
         ProcessExec(MMCLI " -m any --disable");
 
         if (MM.auto_connect_modem) {
@@ -962,8 +962,8 @@ public:
             return;
         }
 
-        string at_cmd = format("AT+COPS=1,2,{}{},12", nr5g.mcc, nr5g.mnc);
-        LogCommand(format("Connect ({})", at_cmd));
+        string at_cmd = fmt::format("AT+COPS=1,2,{}{},12", nr5g.mcc, nr5g.mnc);
+        LogCommand(fmt::format("Connect ({})", at_cmd));
         callback_events(MM_EVT_MODEM_CONNECTING);
         SendATCommand(at_cmd, wait_cmd_to_finish);
     }
@@ -1002,11 +1002,11 @@ public:
 
         if (!wait_cmd_to_finish) {
             mm_loop.RunTask([this, cmd]() {
-                ProcessExec(format(MMCLI " -m any --command=\"{}\" > /dev/null 2>&1", cmd));
+                ProcessExec(fmt::format(MMCLI " -m any --command=\"{}\" > /dev/null 2>&1", cmd));
             });
         }
         else {
-            ProcessExec(format(MMCLI " -m any --command=\"{}\" > /dev/null 2>&1", cmd));
+            ProcessExec(fmt::format(MMCLI " -m any --command=\"{}\" > /dev/null 2>&1", cmd));
         }
     }
 
@@ -1020,7 +1020,7 @@ public:
         if (!ue_modem_initialized || stop_request)
             return "";
 
-        return ProcessExecGetResult(format(MMCLI " -m any --command=\"{}\"", cmd));
+        return ProcessExecGetResult(fmt::format(MMCLI " -m any --command=\"{}\"", cmd));
     }
 
     void stop()

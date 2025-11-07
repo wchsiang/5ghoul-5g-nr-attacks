@@ -442,12 +442,12 @@ public:
                 if (!module_groups_str.contains(m->name))
                     module_groups_str[m->name] = "";
 
-                module_groups_str[m->name] += format("[{}:{}] ", M.second, M.first);
+                module_groups_str[m->name] += fmt::format("[{}:{}] ", M.second, M.first);
             }
         }
 
         for (auto &module_name : module_groups_str) {
-            LOG2Y(TAG, format("--> {} Groups: {}", module_name.first, module_name.second));
+            LOG2Y(TAG, fmt::format("--> {} Groups: {}", module_name.first, module_name.second));
         }
     }
 
@@ -461,7 +461,7 @@ public:
         }
 
         for (auto &M : GroupsPrefixMap) {
-            LOG2Y(TAG, format("Group: ID:{}, Prefix:\"{}\"", M.first, M.second));
+            LOG2Y(TAG, fmt::format("Group: ID:{}, Prefix:\"{}\"", M.first, M.second));
         }
     }
 
@@ -475,7 +475,7 @@ public:
         }
 
         for (auto &prefix : PrefixList) {
-            LOG2Y(TAG, format("Prefix:\"{}\"", prefix));
+            LOG2Y(TAG, fmt::format("Prefix:\"{}\"", prefix));
         }
     }
 

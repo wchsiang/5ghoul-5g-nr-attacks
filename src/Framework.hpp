@@ -432,7 +432,7 @@ private:
                                      string proto_name)
     {
         // Name thread
-        string thread_name = format("ph_{}", string_split(proto_name, ":").back());
+        string thread_name = fmt::format("ph_{}", string_split(proto_name, ":").back());
         if (thread_name.size() >= 15) // Truncate name if needed
             thread_name = string(&thread_name.c_str()[0], &thread_name.c_str()[14]);
         pthread_setname_np(pthread_self(), thread_name.c_str());
@@ -451,7 +451,7 @@ private:
         wd_set_dissection_mode(wd, dissection_mode);
 
         // Notify correct initialization of wdissector
-        startup_queue.enqueue(gettid());
+        startup_queue.enqueue(newgettid());
 
         long run;
         // Wait Run to be called
@@ -479,7 +479,7 @@ private:
      *
      * @details This function initializes a new thread instance using the specified network protocol name and adds it to the global WDInstances vector.
      * The instance configuration is performed by setting the packet direction and dissection mode using wd_set_packet_direction() and wd_set_dissection_mode() functions, respectively.
-     * The function also enqueues the current thread ID to the startup queue using startup_queue.enqueue(gettid()) for synchronization purposes.
+     * The function also enqueues the current thread ID to the startup queue using startup_queue.enqueue(newgettid()) for synchronization purposes.
      * If wd_init() fails, a message is logged using LOG4R() and the function returns immediately.
      * After thread initialization, the function dequeues the thread ID from the startup queue and cancels the thread's cancel state using pthread_setcancelstate().
      * If real-time scheduling (enable_rt) is requested, the enable_rt_scheduler() function is invoked to activate it.
@@ -496,7 +496,7 @@ private:
                          string proto_name)
     {
         // Name thread
-        string thread_name = format("ph_{}", string_split(proto_name, ":").back());
+        string thread_name = fmt::format("ph_{}", string_split(proto_name, ":").back());
         if (thread_name.size() >= 15) // Truncate name if needed
             thread_name = string(&thread_name.c_str()[0], &thread_name.c_str()[14]);
         pthread_setname_np(pthread_self(), thread_name.c_str());
@@ -515,7 +515,7 @@ private:
         wd_set_dissection_mode(wd, dissection_mode);
 
         // Notify correct initialization of wdissector
-        startup_queue.enqueue(gettid());
+        startup_queue.enqueue(newgettid());
 
         long run;
         // Wait Run to be called
@@ -692,7 +692,7 @@ public:
 class WDGlobalTimeout {
 private:
     shared_ptr<React::IntervalWatcher> timeout = nullptr;
-    MainLoop event_loop;
+    React::MainLoop event_loop;
     shared_ptr<thread> event_thread;
     vector<function<bool(void)>> TimeoutHandlers;
     vector<function<bool(void)>> TimeoutUsrCallbacks;
@@ -1082,7 +1082,7 @@ public:
 
     void IndicateCrash()
     {
-        IndicateCrash(format("[Crash] Crash detected at state \"{}\"", StateMachine.GetCurrentStateName()));
+        IndicateCrash(fmt::format("[Crash] Crash detected at state \"{}\"", StateMachine.GetCurrentStateName()));
     }
 
     void IndicateCrash(string msg, bool error_msg = true)

@@ -469,7 +469,7 @@ static void enable_idle_scheduler()
     pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL);
 }
 
-long gettid()
+long newgettid()
 {
     return syscall(SYS_gettid);
 }
@@ -735,6 +735,6 @@ void PrintKernelVersion()
 template <typename T>
 // Add useful namespaces
 using list_data = struct misc_utils::list_d<T>;
-using namespace lni;
+// using namespace lni;
 
 #endif
